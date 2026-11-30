@@ -29,7 +29,10 @@ public class PlayerController {
     @ResponseStatus(HttpStatus.CREATED)
     public Player addPlayer(@RequestBody PlayerRequest request) {
         return playerService.addPlayer(
-                request.name(), request.points(), request.rebounds(), request.assists());
+                request.name(),
+                request.points(),
+                request.rebounds(),
+                request.assists());
     }
 
     @GetMapping("/averages")
@@ -42,5 +45,17 @@ public class PlayerController {
             @RequestParam long firstId,
             @RequestParam long secondId) {
         return playerService.comparePlayers(firstId, secondId);
+    }
+
+    @GetMapping("/team-comparison")
+    public TeamComparisonResponse getFirstTenTeamComparison() {
+        return playerService.getFirstTenTeamComparison();
+    }
+
+    @PostMapping("/team-comparison/players")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TeamComparisonResponse.PlayerStats addTeamPlayer(
+            @RequestBody TeamPlayerRequest request) {
+        return playerService.addTeamPlayer(request);
     }
 }
