@@ -3,188 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b2d">
-  <meta name="description" content="CourtMetrics team and player comparison dashboard">
-  <title>CourtMetrics | Team comparison</title>
+  <meta name="theme-color" content="#0B0F17">
+  <meta name="description" content="CourtMetrics: live NBA team and player comparison dashboard">
+  <title>CourtMetrics | Live matchup</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#top" aria-label="CourtMetrics home">
-        <span class="brand-mark" aria-hidden="true">◉</span>
-        <span class="brand-copy"><strong>CourtMetrics</strong><small>TEAM ANALYTICS</small></span>
-      </a>
-      <div class="sidebar-label">WORKSPACE</div>
-      <nav class="side-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#comparison"><span class="nav-icon">◫</span>Team comparison</a>
-        <a class="nav-link" href="#player-stats"><span class="nav-icon">♙</span>Player stats</a>
-        <a class="nav-link" href="#add-player"><span class="nav-icon">＋</span>Add player data</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="season-card"><span class="season-dot"></span><div><strong>2026–27 season</strong><small>First 10 games</small></div></div>
-        <p class="sidebar-note">A clearer look<br>at the game.</p>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><b>COURTMETRICS</b><span>Live NBA matchup</span></div>
+    <div class="controls">
+      <label class="pick"><span class="sw" id="sw-a" aria-hidden="true"></span><select id="team-a" aria-label="First team"></select></label>
+      <span class="vs-small">vs</span>
+      <label class="pick"><span class="sw" id="sw-b" aria-hidden="true"></span><select id="team-b" aria-label="Second team"></select></label>
+      <button class="btn" id="theme" type="button" aria-pressed="false">Light mode</button>
+    </div>
+  </header>
+
+  <div class="status-row">
+    <span class="status" id="status" role="status"><i></i>Loading live data…</span>
+    <button class="btn btn-small" id="refresh" type="button">Refresh</button>
+  </div>
+  <div class="notice" id="notice" role="alert" hidden></div>
+
+  <section class="hero" aria-label="Matchup">
+    <div class="side a" id="side-a"></div>
+    <div class="vs">VS</div>
+    <div class="side b" id="side-b"></div>
+  </section>
+
+  <div class="section-head">
+    <h2>Team comparison</h2>
+    <div class="seg" role="group" aria-label="Games included">
+      <button type="button" aria-pressed="false" data-window="5">Last 5</button>
+      <button type="button" aria-pressed="true" data-window="10">Last 10</button>
+      <button type="button" aria-pressed="false" data-window="0">Season</button>
+    </div>
+  </div>
+  <section class="kpis" id="kpis" aria-label="Team stats"></section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <div><h3>Game by game</h3><p class="sub" id="trend-sub">Hover a point for the date and opponent</p></div>
+        <div class="seg" role="group" aria-label="Metric" id="metric">
+          <button type="button" aria-pressed="true" data-metric="pointsFor">Points</button>
+          <button type="button" aria-pressed="false" data-metric="pointsAgainst">Allowed</button>
+          <button type="button" aria-pressed="false" data-metric="margin">Margin</button>
+        </div>
       </div>
-    </aside>
+      <div class="chart-box"><canvas id="trend" role="img" aria-label="Line chart of each team's game-by-game numbers"></canvas></div>
+    </section>
 
-    <main class="main-content" id="top">
-      <header class="topbar">
-        <div class="breadcrumb">Workspace <span>/</span> Team comparison</div>
-        <span class="api-status" id="api-status"><i></i> CONNECTING</span>
-      </header>
+    <section class="card">
+      <h3>Who carries the scoring</h3>
+      <p class="sub">Share of team points by player, season averages</p>
+      <div class="donuts">
+        <div><div class="chart-box short"><canvas id="donut-a" role="img" aria-label="Scoring share, first team"></canvas></div><div class="donut-title" id="dt-a"></div></div>
+        <div><div class="chart-box short"><canvas id="donut-b" role="img" aria-label="Scoring share, second team"></canvas></div><div class="donut-title" id="dt-b"></div></div>
+      </div>
+    </section>
 
-      <section class="page-heading" id="comparison">
-        <div>
-          <div class="eyebrow">TEAM PERFORMANCE</div>
-          <h1>Two teams.<br><span>One clear comparison.</span></h1>
-          <p class="heading-copy">Compare the Lakers and 76ers through each team’s first 10 regular-season games.</p>
+    <section class="card">
+      <div class="card-head">
+        <div><h3>Player profile</h3><p class="sub">Scaled to the best player in this matchup</p></div>
+        <div class="pickers">
+          <select id="pick-a" aria-label="First team player"></select>
+          <select id="pick-b" aria-label="Second team player"></select>
         </div>
-        <span class="season-tag">2026–27 SEASON</span>
-      </section>
+      </div>
+      <div class="chart-box tall"><canvas id="radar" role="img" aria-label="Radar chart comparing two players"></canvas></div>
+    </section>
 
-      <div id="load-message" class="notice" role="status">Loading team comparison…</div>
+    <section class="card">
+      <h3>Head to head leaders</h3>
+      <p class="sub">Top player in each stat (min. 5 games)</p>
+      <div id="leaders" class="leaders"></div>
+    </section>
 
-      <section aria-labelledby="team-heading">
-        <div class="section-heading">
-          <div><div class="section-kicker">FIRST 10 GAMES</div><h2 id="team-heading">Team snapshot</h2></div>
-          <span class="date-note">Each team’s own first 10 games</span>
-        </div>
-        <div class="team-grid" id="team-cards" hidden>
-          <article class="team-card" id="lakers-card"></article>
-          <article class="team-card" id="sixers-card"></article>
-        </div>
-        <div class="versus" aria-hidden="true">VS</div>
-      </section>
-
-      <section class="panel" id="player-stats" aria-labelledby="players-heading">
-        <div class="panel-heading">
-          <div><div class="section-kicker">PLAYER CONTRIBUTIONS</div><h2 id="players-heading">Player comparison</h2><p>Per-game stats from the same 10-game window</p></div>
-          <span class="panel-tag">PLAYER STATS</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>TEAM</th><th>PLAYER</th><th>GP</th><th>PTS</th><th>REB</th><th>AST</th><th>FG%</th><th>3P%</th><th>FT%</th></tr></thead>
-            <tbody id="player-rows"><tr><td colspan="9" class="empty-row"><strong>No player stats entered yet</strong>Add a player using the form below.</td></tr></tbody>
-          </table>
-        </div>
-        <div class="source-row" id="source-line"><span>Loading data source…</span><span></span></div>
-      </section>
-
-      <section class="panel entry-panel" id="add-player" aria-labelledby="form-heading">
-        <div class="panel-heading">
-          <div><div class="section-kicker">ROSTER DATA</div><h2 id="form-heading">Add player stats</h2><p>Enter averages and shooting percentages for the first 10 games.</p></div>
-        </div>
-        <form id="player-entry-form" class="entry-form">
-          <label class="field"><span>Team</span><select name="team" required><option value="lakers">Los Angeles Lakers</option><option value="sixers">Philadelphia 76ers</option></select></label>
-          <label class="field"><span>Player name</span><input name="playerName" type="text" maxlength="60" placeholder="e.g. Player Name" required></label>
-          <label class="field"><span>Games played</span><input name="gamesPlayed" type="number" min="1" max="10" step="1" placeholder="10" required></label>
-          <label class="field"><span>Points per game</span><input name="pointsPerGame" type="number" min="0" step="0.1" placeholder="0.0" required></label>
-          <label class="field"><span>Rebounds per game</span><input name="reboundsPerGame" type="number" min="0" step="0.1" placeholder="0.0" required></label>
-          <label class="field"><span>Assists per game</span><input name="assistsPerGame" type="number" min="0" step="0.1" placeholder="0.0" required></label>
-          <label class="field"><span>Field goal %</span><input name="fieldGoalPercentage" type="number" min="0" max="100" step="0.1" placeholder="0.0" required></label>
-          <label class="field"><span>Three-point %</span><input name="threePointPercentage" type="number" min="0" max="100" step="0.1" placeholder="0.0" required></label>
-          <label class="field"><span>Free-throw %</span><input name="freeThrowPercentage" type="number" min="0" max="100" step="0.1" placeholder="0.0" required></label>
-          <div class="form-actions"><button class="button button-primary" type="submit">Add player stats <span>→</span></button><p id="form-message" role="status" aria-live="polite"></p></div>
-        </form>
-      </section>
-
-      <footer class="page-footer"><strong>COURTMETRICS · BASKETBALL PERFORMANCE ANALYTICS</strong><span>Player entries reset when the server restarts.</span></footer>
-    </main>
+    <section class="card wide">
+      <div class="card-head">
+        <div><h3>Players</h3><p class="sub">Season averages · click a column to sort · darker cell = better rank in this matchup</p></div>
+        <div class="chips" role="group" aria-label="Team filter" id="chips"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-key="name" tabindex="0">PLAYER</th><th data-key="gp" tabindex="0">GP</th><th data-key="min" tabindex="0">MIN</th>
+            <th data-key="pts" tabindex="0" aria-sort="descending">PTS</th><th data-key="reb" tabindex="0">REB</th><th data-key="ast" tabindex="0">AST</th>
+            <th data-key="stl" tabindex="0">STL</th><th data-key="blk" tabindex="0">BLK</th>
+            <th data-key="fgPct" tabindex="0">FG%</th><th data-key="threePct" tabindex="0">3P%</th><th data-key="ftPct" tabindex="0">FT%</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
-  <script>
-    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
-    const oneDecimal = (value) => Number(value).toFixed(1);
+  <footer class="page-footer">
+    <span>Data: ESPN public NBA feed, refreshed every 5 minutes. If it is unreachable, the last saved copy is shown.</span>
+    <span id="footer-time"></span>
+  </footer>
+</div>
 
-    function makeTeamCard(team, shortName) {
-      const margin = Number(team.averageMargin);
-      return `<div class="team-top"><span class="team-mark">${shortName}</span><div class="team-name"><h3>${escapeHtml(team.teamName)}</h3><p>First 10 regular-season games</p></div><span class="record">${team.wins}–${team.losses}</span></div>
-        <div class="team-stats"><div><span class="stat-label">POINTS / GAME</span><span class="stat-value">${oneDecimal(team.pointsPerGame)}</span></div><div><span class="stat-label">POINTS ALLOWED</span><span class="stat-value">${oneDecimal(team.opponentPointsPerGame)}</span></div><div><span class="stat-label">AVG. MARGIN</span><span class="stat-value margin">${margin > 0 ? "+" : ""}${oneDecimal(margin)}</span></div></div>`;
-    }
-
-    async function loadComparison() {
-      const notice = document.querySelector("#load-message");
-      try {
-        const response = await fetch("/api/team-comparison");
-        if (!response.ok) throw new Error(`Server returned ${response.status}`);
-        const data = await response.json();
-        document.querySelector("#lakers-card").innerHTML = makeTeamCard(data.lakers, "LAL");
-        document.querySelector("#sixers-card").innerHTML = makeTeamCard(data.sixers, "PHI");
-        document.querySelector("#team-cards").hidden = false;
-        document.querySelector("#source-line").innerHTML = `<span>${escapeHtml(data.source)}</span><span>${escapeHtml(data.season)} · ${escapeHtml(data.gameWindow)}</span>`;
-
-        const rows = [
-          ...(data.lakers.players || []).map((player) => ({ ...player, team: "Lakers" })),
-          ...(data.sixers.players || []).map((player) => ({ ...player, team: "76ers" }))
-        ];
-        const playerRows = document.querySelector("#player-rows");
-        if (rows.length === 0) {
-          playerRows.innerHTML = '<tr><td colspan="9" class="empty-row"><strong>No player stats entered yet</strong>Add a player using the form below.</td></tr>';
-        } else {
-          playerRows.innerHTML = rows.map((player) => `<tr>
-            <td>${player.team}</td><td class="player-name">${escapeHtml(player.playerName)}</td>
-            <td>${player.gamesPlayed}</td><td>${oneDecimal(player.pointsPerGame)}</td>
-            <td>${oneDecimal(player.reboundsPerGame)}</td><td>${oneDecimal(player.assistsPerGame)}</td>
-            <td>${(Number(player.fieldGoalPercentage) * 100).toFixed(1)}%</td>
-            <td>${(Number(player.threePointPercentage) * 100).toFixed(1)}%</td>
-            <td>${(Number(player.freeThrowPercentage) * 100).toFixed(1)}%</td></tr>`).join("");
-        }
-
-        notice.hidden = true;
-        document.querySelector("#api-status").classList.add("connected");
-        document.querySelector("#api-status").innerHTML = "<i></i> API CONNECTED";
-      } catch (error) {
-        notice.classList.add("error");
-        notice.textContent = `Could not load team data: ${error.message}. Start the Spring Boot app and refresh.`;
-        document.querySelector("#api-status").classList.add("disconnected");
-        document.querySelector("#api-status").innerHTML = "<i></i> API OFFLINE";
-      }
-    }
-
-    document.querySelector("#player-entry-form").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const values = new FormData(form);
-      const message = document.querySelector("#form-message");
-      message.textContent = "Saving…";
-      message.className = "form-message";
-
-      const player = {
-        team: values.get("team"),
-        playerName: values.get("playerName").trim(),
-        gamesPlayed: Number(values.get("gamesPlayed")),
-        pointsPerGame: Number(values.get("pointsPerGame")),
-        reboundsPerGame: Number(values.get("reboundsPerGame")),
-        assistsPerGame: Number(values.get("assistsPerGame")),
-        fieldGoalPercentage: Number(values.get("fieldGoalPercentage")),
-        threePointPercentage: Number(values.get("threePointPercentage")),
-        freeThrowPercentage: Number(values.get("freeThrowPercentage"))
-      };
-
-      try {
-        const response = await fetch("/api/team-comparison/players", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(player)
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.detail || result.message || "Could not add player.");
-        form.reset();
-        message.textContent = `${result.playerName} added to the comparison.`;
-        message.classList.add("success");
-        await loadComparison();
-      } catch (error) {
-        message.textContent = error.message;
-        message.classList.add("error-text");
-      }
-    });
-
-    loadComparison();
-  </script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="/app.js"></script>
 </body>
 </html>
