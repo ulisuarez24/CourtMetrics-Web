@@ -34,7 +34,7 @@ import tools.jackson.databind.node.ObjectNode;
 public class LiveNbaService {
     private static final Logger log = LoggerFactory.getLogger(LiveNbaService.class);
 
-    private static final String SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
+    private static final String SITE = "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba";
     private static final String PLAYERS_URL = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete"
             + "?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=1000&sort=offensive.avgPoints%3Adesc";
     private static final Duration FRESH_FOR = Duration.ofMinutes(5);
